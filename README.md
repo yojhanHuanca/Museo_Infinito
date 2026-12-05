@@ -33,7 +33,7 @@ Las fotografías están identificadas en el pie del sitio y en [`frontend/public
 
 Desde la carpeta raíz del proyecto. Este flujo usa PostgreSQL instalado en el equipo, sin Docker.
 
-1. Copien `backend/.env.example` a `backend/.env` y `frontend/.env.example` a `frontend/.env.local`; configuren en PostgreSQL la misma base y contraseña que indique `DATABASE_URL`.
+1. Copien `backend/.env.example` a `backend/.env` y `frontend/.env.example` a `frontend/.env.local`; configuren `DATABASE_URL` (cadena pooled de Neon) y `DIRECT_URL` (cadena directa de Neon, usada por las migraciones). Con PostgreSQL local usen la misma URL en ambas.
 2. Instalen dependencias en las carpetas `backend` y `frontend` con `npm install`.
 3. Desde `backend`, ejecuten `npm run prisma:generate` y `npm run prisma:migrate` para aplicar las migraciones del museo, pagos y reseñas.
 4. Desde `backend`, ejecuten `npm run prisma:seed` para crear la colección, cuentas de demostración, seis meses de operaciones de prueba y reseñas publicadas.
@@ -88,5 +88,5 @@ La cuenta solo es para demostración local. Cámbienla y creen un secreto JWT fu
 
 ## Despliegue
 
-El frontend, la API y PostgreSQL pueden desplegarse en proveedores distintos. Definan `NEXT_PUBLIC_API_URL` con la URL pública de Express; en el backend definan `DATABASE_URL`, `JWT_SECRET` y `FRONTEND_URL` con el origen público del frontend. Luego apliquen las migraciones con `npm run prisma:deploy` y carguen contenido desde el panel o con el seed si corresponde. Las imágenes subidas se guardan en `backend/uploads`; el servidor de producción debe conservar esa carpeta en un volumen persistente o reemplazar el guardado local por almacenamiento de objetos.
+El frontend, la API y PostgreSQL pueden desplegarse en proveedores distintos. Definan `NEXT_PUBLIC_API_URL` con la URL pública de Express; en el backend definan `DATABASE_URL`, `DIRECT_URL`, `JWT_SECRET` y `FRONTEND_URL` con el origen público del frontend. Luego apliquen las migraciones con `npm run prisma:deploy` y carguen contenido desde el panel o con el seed si corresponde. Las imágenes subidas se guardan en `backend/uploads`; el servidor de producción debe conservar esa carpeta en un volumen persistente o reemplazar el guardado local por almacenamiento de objetos.
 
