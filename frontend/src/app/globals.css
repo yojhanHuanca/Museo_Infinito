@@ -326,6 +326,8 @@ p { margin: 0; text-wrap: pretty; overflow-wrap: break-word; }
 }
 .site-header.is-scrolled { background: color-mix(in srgb, var(--bg) 78%, transparent); backdrop-filter: blur(18px) saturate(1.2); -webkit-backdrop-filter: blur(18px) saturate(1.2); border-color: var(--line); }
 .site-header.is-hidden { transform: translateY(-100%); }
+/* Sobre una portada con imagen la cabecera usa tinta clara, también en el tema claro */
+body:has(.hero, .page-hero-img, .sala-hero, .tour-teaser:first-child) .site-header:not(.is-scrolled) { --text: #ede6d8; --text-2: #d6cdbd; --text-3: #a39885; --line: rgba(237,230,216,.2); --line-strong: rgba(237,230,216,.34); color: var(--text); }
 .brand { display: inline-flex; align-items: center; gap: 14px; justify-self: start; }
 .brand-mark { width: 34px; height: 34px; color: var(--gold); flex: none; }
 .brand-word { display: grid; line-height: 1; }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Accessibility, Bus, Clock, Camera, Ticket } from "lucide-react";
+import { PageHero } from "@/components/museum/page-hero";
 
 export const metadata: Metadata = { title: "Planifica tu visita" };
 
@@ -15,12 +16,9 @@ const faqs = [
 
 export default function Visita() {
   return <>
-    <header className="page-hero container">
-      <span className="eyebrow accent">Información práctica</span>
-      <h1 className="title">Planifica tu <em>visita</em></h1>
-      <p className="lead">Reserva un horario, llega 10 minutos antes y muestra tu QR. El recorrido completo toma alrededor de dos horas.</p>
-      <div className="row" style={{ marginTop: 32 }}><Link href="/entradas" className="btn btn-primary"><Ticket /> Comprar entradas</Link></div>
-    </header>
+    <PageHero image="/images/escenas/caral.webp" eyebrow="Información práctica" kicker="Mar – Dom · 9:00 – 18:00" title={<>Planifica tu <em>visita</em></>} lead="Reserva un horario, llega 10 minutos antes y muestra tu QR. El recorrido completo toma alrededor de dos horas.">
+      <Link href="/entradas" className="btn btn-primary"><Ticket /> Comprar entradas</Link>
+    </PageHero>
     <section className="container section-tight visit-grid">
       <div className="visit-card plate" data-reveal><Clock /><h3 className="h3">Horario</h3><p>Martes a domingo<br /><strong>9:00 – 18:00</strong></p><p className="muted">Turnos de ingreso cada 90 minutos · última entrada 16:30 · lunes cerrado</p></div>
       <div className="visit-card plate" data-reveal><Ticket /><h3 className="h3">Tarifas</h3>
