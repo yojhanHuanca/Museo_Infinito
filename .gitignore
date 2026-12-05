@@ -3,6 +3,7 @@ node_modules/
 .local-postgres/
 *.db
 backend/generated/
+backend/uploads/
 **/generated/
 .next/
 **/.next/

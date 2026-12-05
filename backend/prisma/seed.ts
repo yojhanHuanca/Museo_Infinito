@@ -32,6 +32,19 @@ async function main() {
     }
   }
 
+  const slugify = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const terms = [
+    ...[...new Set(exhibits.map((item) => item.culture))].map((name) => ({ type: "CULTURE" as const, name })),
+    ...[...new Set(exhibits.map((item) => item.category))].map((name) => ({ type: "CATEGORY" as const, name })),
+  ];
+  for (const term of terms) {
+    await prisma.catalogTerm.upsert({
+      where: { type_slug: { type: term.type, slug: slugify(term.name) } },
+      update: { name: term.name },
+      create: { ...term, slug: slugify(term.name) },
+    });
+  }
+
   const demoVisitors = [];
   const now = new Date();
   for (let offset = 5; offset >= 0; offset--) {

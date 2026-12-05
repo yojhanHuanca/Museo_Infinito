@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { api, type Session } from "@/lib/api";
 import type { User } from "@/types";
 
-type AuthValue = { user: User | null; ready: boolean; login: (email: string, password: string) => Promise<User>; register: (name: string, email: string, password: string) => Promise<User>; logout: () => void };
+type AuthValue = { user: User | null; ready: boolean; login: (email: string, password: string) => Promise<User>; register: (name: string, email: string, password: string) => Promise<User>; updateUser: (user: User) => void; logout: () => void };
 const AuthContext = createContext<AuthValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -33,6 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user, ready,
     login: (email, password) => acceptSession("/auth/login", { email, password }),
     register: (name, email, password) => acceptSession("/auth/register", { name, email, password }),
+    updateUser: (updated) => { localStorage.setItem("museo-user", JSON.stringify(updated)); setUser(updated); },
     logout: () => { localStorage.removeItem("museo-token"); localStorage.removeItem("museo-user"); document.cookie = "museo-session=; Path=/; Max-Age=0; SameSite=Lax"; setUser(null); },
   };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

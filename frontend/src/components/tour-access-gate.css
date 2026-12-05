@@ -1,0 +1,38 @@
+.tour-gate-page { position: relative; display: grid; min-height: min(860px,calc(100svh - 110px)); place-items: center; overflow: hidden; padding: clamp(24px,5vw,70px) 22px; background: radial-gradient(ellipse at 70% 48%,#d9855a1f,transparent 42%),#f5efe7; isolation: isolate; }
+.tour-gate-sky { position: absolute; z-index: -1; inset: 0; overflow: hidden; pointer-events: none; }
+.tour-gate-sky i { position: absolute; top: 50%; left: 50%; width: min(76vw,900px); aspect-ratio: 1; border: 1px solid #a7533816; border-radius: 50%; transform: translate(-50%,-50%); }
+.tour-gate-sky i:nth-child(2) { width: min(61vw,700px); border-color: #a7533810; }
+.tour-gate-sky i:nth-child(3) { width: min(44vw,500px); border-color: #a753380c; }
+.tour-gate-card { display: grid; width: min(1100px,100%); min-height: 560px; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); overflow: hidden; border: 1px solid #dfcbbb; background: #fffaf4; box-shadow: 0 30px 90px #39221b1a; animation: tour-gate-arrive .6s cubic-bezier(.2,.75,.25,1) both; }
+.tour-gate-art { position: relative; display: grid; min-height: 400px; overflow: hidden; place-items: center; background: radial-gradient(ellipse at 50% 38%,#88452e 0,#4b2730 40%,#281a22 78%); isolation: isolate; }
+.tour-gate-art::before { position: absolute; z-index: -1; inset: 12% 10% 17%; content: ""; border: 1px solid #f0c08b36; clip-path: polygon(50% 0,94% 25%,85% 88%,50% 100%,15% 88%,6% 25%); background: linear-gradient(130deg,#f5b76e11,#f8dfb307 50%,#d5714518); }
+.tour-gate-art::after { position: absolute; z-index: -1; right: -20%; bottom: -12%; left: -20%; height: 42%; content: ""; background: linear-gradient(0deg,#20141a,#492832 63%,transparent); clip-path: polygon(0 28%,25% 39%,43% 18%,65% 45%,84% 23%,100% 33%,100% 100%,0 100%); }
+.tour-gate-ring { position: absolute; width: min(75%,390px); aspect-ratio: 1; border: 1px solid #f2c58d3b; border-radius: 50%; }
+.tour-gate-ring-one { animation: gate-ring 38s linear infinite; }
+.tour-gate-ring-two { width: min(58%,300px); border-color: #f2c58d20; animation: gate-ring 27s linear infinite reverse; }
+.tour-gate-relic { position: relative; display: block; width: clamp(105px,16vw,180px); height: clamp(165px,25vw,290px); border-radius: 46% 46% 35% 35% / 24% 24% 17% 17%; background: radial-gradient(ellipse at 27% 24%,#f0bc75 0,#c37446 28%,#843f32 66%,#49222b 93%); box-shadow: inset -19px -8px 30px #381c22, inset 9px 5px 19px #f7d49a7d, 0 25px 55px #130e16a0; transform: perspective(700px) rotateY(-16deg) rotateZ(-4deg); animation: gate-relic 5s ease-in-out infinite alternate; }
+.tour-gate-relic i { position: absolute; top: 16%; left: 18%; width: 64%; height: 31%; border-radius: 47% 47% 35% 35%; border: 1px solid #67302b; background: repeating-linear-gradient(0deg,#9a4a32 0 5px,#d78c54 5px 8px,#6a352d 8px 12px); }
+.tour-gate-relic b { position: absolute; top: 53%; left: 23%; width: 54%; height: 23%; border: 2px solid #51272a; border-radius: 50% 50% 44% 44%; background: radial-gradient(ellipse at 50% 10%,#e4a867,#8b4232 72%); }
+.tour-gate-relic em { position: absolute; right: 20%; bottom: 8%; left: 20%; height: 9%; border-radius: 50%; background: #391f28; box-shadow: 0 0 0 5px #c8784d; }
+.tour-gate-floor { position: absolute; right: 13%; bottom: 13%; left: 13%; height: 3px; background: linear-gradient(90deg,transparent,#e4ad7445,transparent); box-shadow: 0 0 28px #e9a96f80; }
+.tour-gate-content { display: flex; flex-direction: column; justify-content: center; padding: clamp(30px,5vw,64px); }
+.tour-gate-kicker { display: inline-flex; align-items: center; gap: 8px; color: #9c5137; font-size: .62rem; font-weight: 750; letter-spacing: .12em; }
+.tour-gate-content h1 { margin: 20px 0 17px; color: #382323; font-size: clamp(2.6rem,5vw,4.35rem); line-height: 1; }
+.tour-gate-content h1 em { color: #a34c33; font-weight: 400; }
+.tour-gate-content > p { max-width: 490px; margin: 0; color: #756a61; font-size: .86rem; line-height: 1.8; }
+.tour-gate-benefits { display: grid; gap: 11px; margin: 25px 0 0; padding: 0; list-style: none; }
+.tour-gate-benefits li { display: flex; align-items: start; gap: 9px; color: #59463d; font-size: .72rem; }
+.tour-gate-benefits svg { flex: 0 0 auto; margin-top: 2px; color: #9c5137; }
+.tour-gate-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.tour-gate-primary, .tour-gate-secondary { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 9px; padding: 0 17px; font-size: .74rem; font-weight: 700; transition: transform .2s,box-shadow .2s,background .2s; }
+.tour-gate-primary { color: white; background: #a64631; box-shadow: 0 8px 19px #7c382725; }
+.tour-gate-primary:hover { transform: translateY(-2px); background: #87331f; box-shadow: 0 12px 24px #7c38273b; }
+.tour-gate-secondary { border: 1px solid #dfd0c3; color: #684c40; background: #fffdf9; }
+.tour-gate-secondary:hover { background: #f7ece2; }
+.tour-gate-note { display: flex; align-items: center; gap: 7px; margin-top: 24px; color: #8b7c70; font-size: .62rem; }
+.tour-gate-note svg { color: #b86643; }
+@keyframes gate-ring { to { rotate: 1turn; } }
+@keyframes gate-relic { from { transform: perspective(700px) rotateY(-21deg) rotateZ(-4deg) translateY(3px); } to { transform: perspective(700px) rotateY(12deg) rotateZ(3deg) translateY(-7px); } }
+@keyframes tour-gate-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@media (max-width: 700px) { .tour-gate-page { padding: 18px 13px 35px; } .tour-gate-card { width: min(500px,100%); grid-template-columns: 1fr; } .tour-gate-art { min-height: 235px; } .tour-gate-relic { width: 85px; height: 137px; } .tour-gate-content { padding: 27px 23px 31px; } .tour-gate-content h1 { font-size: clamp(2.4rem,10vw,3.5rem); } .tour-gate-content > p { font-size: .78rem; } .tour-gate-ring { width: 210px; } .tour-gate-ring-two { width: 165px; } }
+@media (prefers-reduced-motion: reduce) { .tour-gate-card, .tour-gate-ring-one, .tour-gate-ring-two, .tour-gate-relic { animation: none !important; } .tour-gate-primary, .tour-gate-secondary { transition: none; } }

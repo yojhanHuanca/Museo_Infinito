@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { AuthProvider } from "@/context/auth-context";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
-import { PortalNavigation } from "@/components/portal-navigation";
+import { ThemeProvider } from "@/context/theme-context";
+import { AppFrame } from "@/components/app-frame";
 import "./globals.css";
 import "./route-portal.css";
+import "./admin-shell.css";
+import "./museum-navbar.css";
+import "./auth-layout.css";
 
 export const metadata: Metadata = {
   title: { default: "Museo Infinito · Museo virtual del Perú", template: "%s · Museo Infinito" },
@@ -12,6 +14,6 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es" data-scroll-behavior="smooth"><body><AuthProvider><SiteHeader /><main>{children}</main><SiteFooter /><PortalNavigation /></AuthProvider></body></html>;
+  return <html lang="es" data-scroll-behavior="smooth"><body><ThemeProvider><AuthProvider><AppFrame>{children}</AppFrame></AuthProvider></ThemeProvider></body></html>;
 }
 

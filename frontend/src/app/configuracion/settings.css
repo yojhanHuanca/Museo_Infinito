@@ -1,0 +1,25 @@
+.museum-settings-page { min-height: 65vh; padding: 65px 0 90px; }
+.museum-settings-heading { margin-bottom: 28px; }
+.museum-settings-heading h1 { margin: 12px 0; font-size: clamp(2.8rem,5vw,4.5rem); }
+.museum-settings-heading p { max-width: 520px; color: var(--muted); }
+.museum-settings-panel { width: min(100%,760px); border: 1px solid var(--line); padding: clamp(20px,4vw,34px); background: var(--paper-light); }
+.museum-settings-panel-heading { display: flex; align-items: center; gap: 13px; margin-bottom: 22px; }
+.museum-settings-panel-heading > span { display: grid; width: 43px; height: 43px; place-items: center; border: 1px solid #d9b7a3; border-radius: 50%; color: #984630; background: #f3e4d9; }
+.museum-settings-panel-heading h2 { margin: 0 0 5px; font-size: 1.55rem; }
+.museum-settings-panel-heading p { margin: 0; color: var(--muted); font-size: .75rem; }
+.settings-theme-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }
+.settings-theme-options button { display: flex; min-height: 80px; align-items: center; gap: 12px; border: 1px solid var(--line); padding: 13px; color: var(--ink); background: var(--paper); cursor: pointer; text-align: left; transition: border-color .18s,background .18s,transform .18s; }
+.settings-theme-options button:hover { transform: translateY(-1px); border-color: #b9694a; }
+.settings-theme-options button.is-selected { border-color: #b7472a; box-shadow: 0 0 0 2px #b7472a18; }
+.settings-theme-options button > svg:first-child { color: #9c4b34; }
+.settings-theme-options button > span { display: grid; gap: 3px; }
+.settings-theme-options button strong { font-size: .79rem; }
+.settings-theme-options button small { color: var(--muted); font-size: .64rem; }
+.settings-theme-options button > svg:last-child { margin-left: auto; color: #588151; }
+.museum-settings-account-link { display: flex; width: min(100%,760px); align-items: center; gap: 12px; margin-top: 13px; border: 1px solid var(--line); padding: 16px; color: var(--ink); background: var(--paper-light); }
+.museum-settings-account-link > svg:first-child { color: #984630; }
+.museum-settings-account-link > span { display: grid; gap: 3px; }
+.museum-settings-account-link strong { font-size: .75rem; }
+.museum-settings-account-link small { color: var(--muted); font-size: .65rem; }
+.museum-settings-account-link > svg:last-child { margin-left: auto; color: #984630; }
+@media (max-width:600px) { .museum-settings-page { padding: 42px 0 65px; } .settings-theme-options { grid-template-columns: 1fr; } }

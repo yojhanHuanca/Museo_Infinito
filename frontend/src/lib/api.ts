@@ -1,6 +1,12 @@
 import type { Exhibit, Gallery, User } from "@/types";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000/api";
+const API_ORIGIN = API_URL.replace(/\/api\/?$/, "").replace(/\/$/, "");
+
+export function resolveAssetUrl(path: string) {
+  return path.startsWith("/uploads/") ? `${API_ORIGIN}${path}` : path;
+}
+
 export function getToken() {
   return typeof window === "undefined" ? null : window.localStorage.getItem("museo-token");
 }

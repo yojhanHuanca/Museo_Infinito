@@ -16,6 +16,9 @@ Proyecto académico para explorar galerías digitales, piezas patrimoniales y pa
 - Panel administrativo con KPI y gráficos basados en usuarios, membresías y pagos de prueba, distribución de planes, promedio de reseñas y piezas mejor valoradas.
 - Administración comercial con búsqueda y filtros de membresías, cancelación por curaduría, historial de hasta 250 pagos y exportación CSV. El libro de operaciones se conserva para auditoría.
 - Panel de curaduría con contadores, búsqueda, filtros por estado/sala/categoría/cultura, orden alfabético, exportación CSV y operaciones para crear, editar, publicar, ocultar y eliminar salas y fichas. Las fichas administran varias fotos con pie de foto y seleccionan el modelo 3D educativo.
+- Administración de cuentas con búsqueda, creación, edición de roles, restablecimiento de contraseña y activación/desactivación. Las cuentas se desactivan en vez de borrarse para conservar reseñas, favoritos y membresías.
+- Catálogos editables para culturas y categorías; al renombrar un término, las fichas existentes se actualizan y los términos en uso no se pueden eliminar.
+- Carga de fotografías JPG, PNG y WebP de hasta 5 MB desde el panel, además de rutas y enlaces. Los cambios de cuentas, salas, atractivos, catálogos, reseñas, membresías e imágenes quedan registrados en una bitácora con responsable y fecha, exportable a CSV.
 - Diseño adaptable a móvil y escritorio.
 
 Las fotografías están identificadas en el pie del sitio y en [`frontend/public/images/PHOTO_CREDITS.md`](frontend/public/images/PHOTO_CREDITS.md), junto con sus autores y licencias Creative Commons. Las escenas tridimensionales son interpretaciones visuales para el recorrido, no reconstrucciones arqueológicas exactas.
@@ -71,6 +74,13 @@ La cuenta solo es para demostración local. Cámbienla y creen un secreto JWT fu
 | GET | `/api/admin/dashboard` | Administrador |
 | GET | `/api/admin/analytics` y `/api/admin/reviews` | Administrador |
 | GET | `/api/admin/commerce` | Administrador; membresías y últimos 250 pagos |
+| GET / POST | `/api/admin/users` | Administrador; consulta y crea cuentas |
+| PUT / DELETE | `/api/admin/users/:id` | Administrador; edita o desactiva una cuenta, conservando su actividad |
+| GET / POST | `/api/admin/catalog-terms` | Administrador; consulta y agrega culturas y categorías |
+| PUT / DELETE | `/api/admin/catalog-terms/:id` | Administrador; edita o elimina términos que no estén en uso |
+| GET | `/api/admin/audit` | Administrador; bitácora de cambios recientes |
+| POST | `/api/admin/media` | Administrador; carga JPG, PNG o WebP de hasta 5 MB |
+| GET | `/uploads/:filename` | Público; muestra imágenes cargadas para las fichas del museo |
 | PATCH | `/api/admin/subscriptions/:id/cancel` | Administrador |
 | PATCH / DELETE | `/api/admin/reviews/:id` | Administrador; moderación y eliminación de reseñas |
 | POST / PUT / DELETE | `/api/admin/galleries` y `/api/admin/exhibits` | Administrador |
@@ -78,5 +88,5 @@ La cuenta solo es para demostración local. Cámbienla y creen un secreto JWT fu
 
 ## Despliegue
 
-El frontend, la API y PostgreSQL pueden desplegarse en proveedores distintos. Definan `NEXT_PUBLIC_API_URL` con la URL pública de Express; en el backend definan `DATABASE_URL`, `JWT_SECRET` y `FRONTEND_URL` con el origen público del frontend. Luego apliquen las migraciones con `npm run prisma:deploy` y carguen contenido desde el panel o con el seed si corresponde.
+El frontend, la API y PostgreSQL pueden desplegarse en proveedores distintos. Definan `NEXT_PUBLIC_API_URL` con la URL pública de Express; en el backend definan `DATABASE_URL`, `JWT_SECRET` y `FRONTEND_URL` con el origen público del frontend. Luego apliquen las migraciones con `npm run prisma:deploy` y carguen contenido desde el panel o con el seed si corresponde. Las imágenes subidas se guardan en `backend/uploads`; el servidor de producción debe conservar esa carpeta en un volumen persistente o reemplazar el guardado local por almacenamiento de objetos.
 

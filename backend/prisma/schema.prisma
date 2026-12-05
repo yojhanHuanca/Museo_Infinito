@@ -19,6 +19,11 @@ enum Region {
   AMAZONIA
 }
 
+enum CatalogType {
+  CULTURE
+  CATEGORY
+}
+
 enum SubscriptionPlan {
   SUPPORTER_MONTHLY
   SUPPORTER_ANNUAL
@@ -51,10 +56,12 @@ model User {
   email        String     @unique
   passwordHash String
   role         UserRole   @default(VISITOR)
+  isActive     Boolean    @default(true)
   favorites    Favorite[]
   subscriptions Subscription[]
   payments     Payment[]
   reviews      Review[]
+  auditLogs    AuditLog[] @relation("AuditActor")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 }
@@ -162,5 +169,34 @@ model Review {
   @@unique([userId, exhibitId])
   @@index([status, createdAt])
   @@index([exhibitId, status])
+}
+
+model CatalogTerm {
+  id          String      @id @default(cuid())
+  type        CatalogType
+  name        String
+  slug        String
+  description String      @default("")
+  image       String      @default("")
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([type, slug])
+  @@index([type, name])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorId     String?
+  action      String
+  resource    String
+  resourceId  String?
+  description String
+  createdAt   DateTime @default(now())
+  actor       User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([resource, createdAt])
+  @@index([actorId, createdAt])
 }
 

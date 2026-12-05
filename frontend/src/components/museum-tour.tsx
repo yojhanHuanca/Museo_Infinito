@@ -9,6 +9,7 @@ import { PointerLockControls } from "three/addons/controls/PointerLockControls.j
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowUpRight, Compass, Expand, Eye, Footprints, Info, Move3D, Rotate3D, X } from "lucide-react";
 import type { Exhibit } from "@/types";
+import { resolveAssetUrl } from "@/lib/api";
 import "./museum-tour.css";
 
 type MuseumItem = Exhibit & { culture: string };
@@ -199,7 +200,7 @@ export function MuseumTour({ exhibits, initialSlug }: { exhibits: Exhibit[]; ini
       addMesh(pedestal,new THREE.CylinderGeometry(.68,.8,.72,40),standard("#2b2020",.52,.1),[0,.58,0]);
       addMesh(pedestal,new THREE.CylinderGeometry(.82,.86,.09,40),trim,[0,.98,0]);
       const display=new THREE.Group(); display.position.set(0,1.02,0); pedestal.add(display);
-      const model=createModel(exhibit.modelType ?? "artifact",exhibit.image); display.add(model);
+      const model=createModel(exhibit.modelType ?? "artifact",resolveAssetUrl(exhibit.image)); display.add(model);
       const spot=new THREE.SpotLight("#ffe2c5",35,12,Math.PI/5,.55,1.5); spot.position.set(x,5.4,z+1.4); spot.target.position.set(x,1.3,z); spot.castShadow=true; scene.add(spot,spot.target);
       const labelPosition=v3(x,3.55,z); addLabel(scene,exhibit,labelPosition);
       display.traverse((object)=>{object.userData.exhibitSlug=exhibit.slug;});
@@ -268,7 +269,7 @@ export function MuseumTour({ exhibits, initialSlug }: { exhibits: Exhibit[]; ini
           <div className="tour-inspector-kicker"><Eye size={15}/> INSPECCIÓN 3D · {selected.culture}</div>
           <h2>{selected.title}</h2><p className="tour-inspector-category">{selected.category} · {selected.period}</p>
           <p className="tour-inspector-story">{selected.summary}</p>
-          {selectedPhotos[0]&&<figure className="tour-inspector-photo"><Image src={selectedPhotos[0]} alt={selectedCaption} fill sizes="320px"/><figcaption>{selectedCaption}</figcaption></figure>}
+          {selectedPhotos[0]&&<figure className="tour-inspector-photo"><Image src={resolveAssetUrl(selectedPhotos[0])} alt={selectedCaption} fill sizes="320px"/><figcaption>{selectedCaption}</figcaption></figure>}
           <div className="tour-turn-tip"><Rotate3D size={16}/><span>Gira la cámara arrastrando el ratón o deslizando sobre la pieza. Usa la rueda o el gesto de pinza para acercarte.</span></div>
           <Link className="tour-detail-link" href={`/pieza/${selected.slug}`}>Abrir ficha completa <ArrowUpRight size={15}/></Link>
         </>:<>

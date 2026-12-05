@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma";
+import { recordAdminAction } from "../lib/audit";
 import { asyncHandler } from "../lib/async-handler";
 import { HttpError } from "../lib/http-error";
 import { requireAdmin, requireAuth } from "../middleware/auth";
@@ -77,18 +78,21 @@ adminInsightsRouter.patch("/subscriptions/:id/cancel", asyncHandler(async (req, 
   if (!subscription) throw new HttpError(404, "No encontramos esta membresía.");
   if (subscription.status !== "ACTIVE") throw new HttpError(409, "Esta membresía ya está cancelada.");
   const canceled = await prisma.subscription.update({ where: { id: subscription.id }, data: { status: "CANCELED", cancelledAt: new Date() } });
+  await recordAdminAction(req, "CANCEL", "SUBSCRIPTION", subscription.id, "Canceló una membresía desde administración.");
   res.json({ subscription: canceled, message: "Membresía cancelada desde administración." });
 }));
 
 adminInsightsRouter.patch("/reviews/:id", asyncHandler(async (req, res) => {
   const { status } = z.object({ status: z.enum(["PUBLISHED", "HIDDEN", "PENDING"]) }).parse(req.body);
   const review = await prisma.review.update({ where: { id: String(req.params.id) }, data: { status } });
+  await recordAdminAction(req, "MODERATE", "REVIEW", review.id, `Cambió el estado de una reseña a ${status}.`);
   res.json({ review });
 }));
 
 adminInsightsRouter.delete("/reviews/:id", asyncHandler(async (req, res) => {
-  const review = await prisma.review.findUnique({ where: { id: String(req.params.id) }, select: { id: true } });
+  const review = await prisma.review.findUnique({ where: { id: String(req.params.id) }, select: { id: true, exhibit: { select: { title: true } } } });
   if (!review) throw new HttpError(404, "No encontramos esta reseña.");
   await prisma.review.delete({ where: { id: review.id } });
+  await recordAdminAction(req, "DELETE", "REVIEW", review.id, `Eliminó una reseña de ${review.exhibit.title}.`);
   res.status(204).send();
 }));

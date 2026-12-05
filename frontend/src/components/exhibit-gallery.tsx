@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, Images } from "lucide-react";
 import type { Exhibit } from "@/types";
+import { resolveAssetUrl } from "@/lib/api";
 import "./exhibit-gallery.css";
 
 export function ExhibitGallery({ exhibit }: { exhibit: Exhibit }) {
@@ -15,7 +16,7 @@ export function ExhibitGallery({ exhibit }: { exhibit: Exhibit }) {
 
   return <div className="exhibit-gallery">
     <div className="exhibit-gallery-frame">
-      <Image key={photos[active]} src={photos[active]} alt={caption} fill priority sizes="(max-width: 680px) 100vw, 50vw" />
+      <Image key={photos[active]} src={resolveAssetUrl(photos[active])} alt={caption} fill priority sizes="(max-width: 680px) 100vw, 50vw" />
       <span className="exhibit-gallery-index"><Images size={14} /> {String(active + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}</span>
       {photos.length > 1 && <div className="exhibit-gallery-controls"><button type="button" onClick={previous} aria-label="Fotografía anterior"><ArrowLeft size={17} /></button><button type="button" onClick={next} aria-label="Fotografía siguiente"><ArrowRight size={17} /></button></div>}
     </div>

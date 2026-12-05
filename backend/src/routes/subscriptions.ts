@@ -14,6 +14,15 @@ export const membershipPlans = {
   SUPPORTER_ANNUAL: { name: "Círculo Infinito", amountCents: 7990, durationDays: 365, cadence: "anual" },
 } as const;
 
+subscriptionsRouter.get("/access", asyncHandler(async (req, res) => {
+  const subscription = await prisma.subscription.findFirst({
+    where: { userId: req.user!.id, status: { in: ["ACTIVE", "CANCELED"] }, endsAt: { gt: new Date() } },
+    orderBy: { endsAt: "desc" },
+    select: { id: true, plan: true, status: true, endsAt: true },
+  });
+  res.json({ canAccessTour: Boolean(subscription), subscription });
+}));
+
 subscriptionsRouter.get("/me", asyncHandler(async (req, res) => {
   const now = new Date();
   const [activeSubscription, payments] = await Promise.all([
