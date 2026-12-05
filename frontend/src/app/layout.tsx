@@ -1,12 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource/cormorant-garamond/latin-300.css";
-import "@fontsource/cormorant-garamond/latin-300-italic.css";
-import "@fontsource/cormorant-garamond/latin-400.css";
-import "@fontsource/cormorant-garamond/latin-400-italic.css";
-import "@fontsource/cormorant-garamond/latin-500.css";
-import "@fontsource/cormorant-garamond/latin-600.css";
-import "@fontsource-variable/manrope/wght.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
+import { Fraunces, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import { AuthProvider } from "@/context/auth-context";
 import { ThemeProvider } from "@/context/theme-context";
 import { AppShell } from "@/components/shell/app-shell";
@@ -15,6 +8,11 @@ import "./museum.css";
 import "./tour.css";
 import "./tickets.css";
 import "./admin.css";
+
+/* Tipografía: Fraunces (display con eje óptico), Inter Tight (texto) y JetBrains Mono (rótulos). */
+const display = Fraunces({ subsets: ["latin"], style: ["normal", "italic"], axes: ["opsz", "SOFT"], variable: "--font-display", display: "swap" });
+const sans = Inter_Tight({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-sans", display: "swap" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono", display: "swap" });
 
 export const metadata: Metadata = {
   title: { default: "Museo Infinito · Antes de la historia", template: "%s · Museo Infinito" },
@@ -26,7 +24,7 @@ export const viewport: Viewport = { themeColor: "#0d0b09" };
 const themeScript = `try{var t=localStorage.getItem("museo-theme");document.documentElement.dataset.theme=t==="light"?"light":"dark"}catch(e){document.documentElement.dataset.theme="dark"}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es" data-theme="dark" suppressHydrationWarning>
+  return <html lang="es" data-theme="dark" className={`${display.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
     <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
     <body><ThemeProvider><AuthProvider><AppShell>{children}</AppShell></AuthProvider></ThemeProvider></body>
   </html>;

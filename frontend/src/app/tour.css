@@ -43,17 +43,20 @@
 .tour-controls button:hover { color: #ede6d8; background: rgba(237,230,216,.08); }
 .tour-controls button.is-on { background: #ede6d8; color: #0d0b09; }
 .tour-controls svg { width: 15px; height: 15px; }
-.tour-caption { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); max-width: min(90vw, 760px); text-align: center; font-family: var(--serif); font-size: clamp(1.1rem, 1.8vw, 1.5rem); line-height: 1.4; padding: 12px 22px; background: rgba(8,6,4,.72); animation: drop .4s var(--ease); }
+.tour-caption { position: absolute; left: 50%; bottom: 100px; transform: translateX(-50%); max-width: min(90vw, 760px); text-align: center; font-family: var(--serif); font-size: clamp(1.05rem, 1.7vw, 1.4rem); line-height: 1.45; letter-spacing: -.01em; text-wrap: balance; border-radius: 3px; padding: 12px 22px; background: rgba(8,6,4,.72); animation: drop .4s var(--ease); }
 .tour-pager { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 30px; pointer-events: none; }
 .tour-pager a { pointer-events: auto; display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-size: 1.1rem; opacity: .75; transition: opacity .3s; }
 .tour-pager a:hover { opacity: 1; }
 .tour-pager small { display: block; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase; color: #7f7466; }
 .tour-pager a.is-next { text-align: right; }
-.tour-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); padding: 90px 32px 32px; background: rgba(16,13,10,.92); backdrop-filter: blur(18px); border-left: 1px solid rgba(237,230,216,.1); display: grid; align-content: start; gap: 18px; transform: translateX(100%); transition: transform .8s var(--ease-in-out); overflow-y: auto; }
+.tour-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: min(440px, 100vw); padding: 90px 32px 32px; background: rgba(16,13,10,.92); backdrop-filter: blur(18px); border-left: 1px solid rgba(237,230,216,.1); display: flex; flex-direction: column; gap: 18px; overscroll-behavior: contain; transform: translateX(100%); transition: transform .8s var(--ease-in-out); overflow-y: auto; }
+/* Cada bloque conserva su alto natural: antes la grilla encogía la imagen (overflow: hidden) y esta se montaba sobre el título */
+.tour-drawer > * { flex: none; min-width: 0; }
+.tour-drawer .h2 { font-size: clamp(1.8rem, 2.6vw, 2.4rem); line-height: 1.06; letter-spacing: -.03em; font-variant-numeric: lining-nums; }
 .tour-drawer.is-open { transform: none; }
 .tour-drawer .lead { color: #cfc5b3; font-size: 1rem; }
 .tour-drawer-head .mono { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: #7f7466; }
-.tour-drawer-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: #16120f; }
+.tour-drawer-media { position: relative; flex: none; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 3px; background: radial-gradient(circle at 50% 38%, #2c241c, #100d0a 78%); }
 .tour-drawer-media img { object-fit: cover; }
 .tour-drawer .icon-btn, .tour-map .icon-btn { color: #b8ad9b; border-color: rgba(237,230,216,.15); }
 .tour-drawer .btn { --btn-fg: #ede6d8; --btn-line: rgba(237,230,216,.3); --btn-hover: #ede6d8; --btn-hover-fg: #0d0b09; }
