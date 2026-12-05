@@ -1,15 +1,26 @@
 import type { Metadata } from "next";
-import { CatalogBrowser } from "@/components/catalog-browser";
-import { loadCatalog } from "@/lib/api";
+import { loadGalleries } from "@/lib/api";
+import { GalleryCard } from "@/components/museum/cards";
+import { eraLabels } from "@/lib/format";
+import type { Era } from "@/types";
 
-export const metadata: Metadata = { title: "Explorar galerías" };
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = { title: "Salas" };
 
-export default async function SalasPage({ searchParams }: { searchParams: Promise<{ region?: string; q?: string; cultura?: string; categoria?: string }> }) {
-  const [{ exhibits }, params] = await Promise.all([loadCatalog(), searchParams]);
+export default async function Salas() {
+  const galleries = await loadGalleries();
+  const eras = [...new Set(galleries.map((gallery) => gallery.era))] as Era[];
   return <>
-    <section className="shell page-intro"><span className="section-topline">Museo Infinito · Colección</span><h1>Explora las galerías.</h1><p>Encuentra un sitio patrimonial, una pieza o un paisaje. Guarda lo que te interese para volver a tu colección personal.</p></section>
-    <section className="shell catalog-section"><CatalogBrowser exhibits={exhibits} initialRegion={params.region} initialQuery={params.q} initialCulture={params.cultura} initialCategory={params.categoria} /></section>
+    <header className="page-hero container">
+      <span className="eyebrow accent">Recorrido</span>
+      <h1 className="title">Las <em>salas</em></h1>
+      <p className="lead">Nueve salas ordenadas como estratos, de la más antigua a la más reciente. Cada una tiene su escena 360°, su audioguía y sus piezas en 3D.</p>
+    </header>
+    <div className="container">
+      {eras.map((era) => <section key={era} className="era-block">
+        <div className="era-label" data-reveal><span className="mono">{eraLabels[era]}</span><span className="rule" /></div>
+        <div className="gallery-grid">{galleries.filter((gallery) => gallery.era === era).map((gallery, index) => <GalleryCard key={gallery.id} gallery={gallery} index={index} />)}</div>
+      </section>)}
+    </div>
   </>;
 }
-

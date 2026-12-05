@@ -1,35 +1,57 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, MapPin, Move3D } from "lucide-react";
 import { notFound } from "next/navigation";
-import { FavoriteButton } from "@/components/favorite-button";
-import { ExhibitGallery } from "@/components/exhibit-gallery";
-import { ReviewsPanel } from "@/components/reviews-panel";
+import { ArrowLeft, Compass, ExternalLink } from "lucide-react";
 import { loadExhibit } from "@/lib/api";
+import { ExhibitCard } from "@/components/museum/cards";
+import { ExhibitStage, FavoriteButton, Reviews } from "@/components/museum/exhibit-client";
+import { conservationLabels, storageLabels, yearsAgoLabel } from "@/lib/format";
 
-type Props = { params: Promise<{ slug: string }> };
 export const dynamic = "force-dynamic";
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params; const exhibit = await loadExhibit(slug);
-  return { title: exhibit?.title ?? "Historia" };
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const data = await loadExhibit((await params).slug);
+  return { title: data?.exhibit.title ?? "Pieza", description: data?.exhibit.summary };
 }
 
-export default async function ExhibitPage({ params }: Props) {
-  const { slug } = await params; const exhibit = await loadExhibit(slug);
-  if (!exhibit) notFound();
+export default async function Pieza({ params }: { params: Promise<{ slug: string }> }) {
+  const data = await loadExhibit((await params).slug);
+  if (!data) notFound();
+  const { exhibit, related } = data;
+  const facts: [string, string | undefined | null][] = [
+    ["Inventario", exhibit.accessionNumber], ["Cultura", exhibit.culture], ["Periodo", exhibit.period], ["Antigüedad", `hace ${yearsAgoLabel(exhibit.yearsAgo)}`],
+    ["Procedencia", exhibit.location], ["Material", exhibit.material], ["Dimensiones", exhibit.dimensions],
+    ["Conservación", exhibit.conservation ? conservationLabels[exhibit.conservation] : null], ["Ubicación", exhibit.storage ? storageLabels[exhibit.storage] : null],
+  ];
   return <>
-    <section className="detail-hero"><div className="detail-image"><ExhibitGallery exhibit={exhibit} /></div><div className="detail-content">
-      <Link className="region-link" href={`/salas/${exhibit.gallery?.slug ?? ""}`}><ArrowLeft size={15} /> {exhibit.gallery?.name ?? "Volver a la sala"}</Link>
-      <div className="detail-meta"><span>{exhibit.culture} · {exhibit.category}</span><span>{exhibit.period}</span></div>
-      <h1>{exhibit.title}</h1><p>{exhibit.summary}</p>
-      <div className="detail-meta"><span><MapPin size={14} /> {exhibit.location}</span></div>
-      <FavoriteButton exhibitId={exhibit.slug} />
-      <Link className="button-secondary detail-inspect-link" href={`/recorrido?pieza=${encodeURIComponent(exhibit.slug)}`}><Move3D size={16} /> Inspeccionar en 3D</Link>
-    </div></section>
-    <article className="story-content"><span className="section-topline">Una historia del Perú</span><h2>Mirar, conocer, conservar.</h2><p>{exhibit.story}</p>
-      <div className="source-box"><strong>Fuente de la ficha</strong><br />{exhibit.source ?? "Fuente por completar"}{exhibit.sourceUrl && <> · <a href={exhibit.sourceUrl} target="_blank" rel="noreferrer">Consultar fuente <ExternalLink size={12} /></a></>}<br /><small>Consulta los créditos de la fotografía y su licencia en el pie del museo.</small></div>
-    </article>
-    <ReviewsPanel exhibitSlug={exhibit.slug} culture={exhibit.culture} title={exhibit.title} />
+    <section className="piece-hero">
+      <div className="container piece-grid">
+        <div className="piece-copy">
+          {exhibit.gallery && <Link href={`/salas/${exhibit.gallery.slug}`} className="link-arrow piece-back" data-transition-label={exhibit.gallery.name}><ArrowLeft /> {exhibit.gallery.name}</Link>}
+          <span className="eyebrow accent">{exhibit.category}</span>
+          <h1 className="title">{exhibit.title}</h1>
+          <p className="lead">{exhibit.summary}</p>
+          <div className="row">
+            <FavoriteButton exhibitId={exhibit.id} slug={exhibit.slug} />
+            {exhibit.gallery && <Link href={`/tour/${exhibit.gallery.slug}`} className="btn" data-transition-label="Tour 360°"><Compass /> Verla en su sala</Link>}
+          </div>
+        </div>
+        <ExhibitStage modelType={exhibit.modelType} image={exhibit.image} title={exhibit.title} />
+      </div>
+    </section>
+    <section className="section container piece-body">
+      <dl className="piece-facts" data-reveal>{facts.filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="mono">{label}</dt><dd>{value}</dd></div>)}</dl>
+      <article className="piece-story" data-reveal>
+        <h2 className="h2">La historia</h2>
+        {exhibit.story.split("\n").filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+        {exhibit.source && <p className="piece-source mono">Fuente: {exhibit.sourceUrl ? <a href={exhibit.sourceUrl} target="_blank" rel="noreferrer">{exhibit.source} <ExternalLink size={12} /></a> : exhibit.source}</p>}
+        <p className="piece-source mono muted">Modelo 3D y render: reconstrucción interpretativa original del museo, no escaneo del objeto.</p>
+      </article>
+    </section>
+    <Reviews slug={exhibit.slug} />
+    {related.length > 0 && <section className="container section-tight">
+      <h2 className="h2 section-head">También en esta sala</h2>
+      <div className="exhibit-grid">{related.map((item, index) => <ExhibitCard key={item.id} exhibit={item} index={index} />)}</div>
+    </section>}
   </>;
 }
-

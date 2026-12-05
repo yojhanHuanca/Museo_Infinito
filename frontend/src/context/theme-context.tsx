@@ -7,7 +7,7 @@ type ThemeContextValue = { theme: MuseumTheme; toggleTheme: () => void; setTheme
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<MuseumTheme>("light");
+  const [theme, setTheme] = useState<MuseumTheme>("dark");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {

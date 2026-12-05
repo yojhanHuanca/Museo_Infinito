@@ -2,7 +2,8 @@ import { app } from "./app";
 import { env } from "./config/env";
 import { prisma } from "./lib/prisma";
 
-const server = app.listen(env.port, () => console.log(`Museo Infinito API en http://localhost:${env.port}`));
+if (process.env.NODE_ENV === "production" && !process.env.JWT_SECRET) console.warn("⚠ JWT_SECRET no está definido: usa un secreto propio en producción.");
+const server = app.listen(env.port, "0.0.0.0", () => console.log(`Museo Infinito API escuchando en el puerto ${env.port}`));
 
 async function shutdown() {
   server.close();

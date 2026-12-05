@@ -1,83 +1,67 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, Move3D } from "lucide-react";
-import { ExhibitCard } from "@/components/exhibit-card";
-import { LandingMotion } from "@/components/landing-motion";
-import { LandingSound } from "@/components/landing-sound";
-import { loadCatalog } from "@/lib/api";
-import "./museum-story.css";
+import { ArrowRight, Compass, Ticket } from "lucide-react";
+import { loadEvents, loadExhibits, loadGalleries } from "@/lib/api";
+import { DeepTime, HomeHero, ScrubText, TorchCave } from "@/components/museum/home";
+import { EventCard, ExhibitCard } from "@/components/museum/cards";
 
 export const dynamic = "force-dynamic";
 
-const photos = {
-  costa: "/images/paracas-coast.jpg",
-  andes: "/images/chavin-site.jpg",
-  amazonia: "/images/amazon-river.jpg",
-};
+export default async function Home() {
+  const [galleries, events, exhibits] = await Promise.all([loadGalleries(), loadEvents(), loadExhibits()]);
+  const featured = ["lucy-al-288-1", "venus-de-willendorf", "hombre-leon", "cueva-de-las-manos", "flauta-de-hohle-fels", "posible-quipu-de-caral", "pinturas-de-toquepala", "pilar-de-gobekli-tepe"];
+  const picks = featured.map((slug) => exhibits.find((exhibit) => exhibit.slug === slug)).filter((exhibit) => exhibit !== undefined).slice(0, 8);
+  return <>
+    <HomeHero />
 
-const regions = [
-  { slug: "costa", name: "Galería I · Costa", title: "El desierto también conserva memoria.", text: "Geoglifos, textiles y ciudades de barro cuentan historias junto al Pacífico.", credit: "Paracas, Ica" },
-  { slug: "andes", name: "Galería II · Andes", title: "La piedra guarda el paso del tiempo.", text: "Chavín e Inca: templos, esculturas y ciudades revelan distintas formas de habitar los Andes.", credit: "Chavín de Huántar, Áncash" },
-  { slug: "amazonia", name: "Galería III · Amazonía", title: "El río abre otra sala.", text: "Los paisajes de agua acercan la memoria y la riqueza natural del bosque peruano.", credit: "Amazonía peruana" },
-] as const;
+    <section className="section container manifesto">
+      <span className="eyebrow">El museo</span>
+      <ScrubText text="No hay escritura, no hay nombres, no hay reyes. Solo manos, fuego, piedra y hueso. Todo lo que sabemos de nuestros primeros tres millones de años está escrito en objetos. Este museo los reúne para que puedas mirarlos de cerca, girarlos, y caminar entre ellos." />
+      <div className="manifesto-stats">
+        <div><strong className="num">9</strong><span className="mono">salas inmersivas</span></div>
+        <div><strong className="num">{exhibits.length || 30}</strong><span className="mono">piezas en 3D</span></div>
+        <div><strong className="num">3,3</strong><span className="mono">millones de años</span></div>
+        <div><strong className="num">360°</strong><span className="mono">tour virtual</span></div>
+      </div>
+    </section>
 
-export default async function HomePage() {
-  const { exhibits } = await loadCatalog();
-  const featuredSlugs = new Set(["lanzon-chavin", "vasija-retrato-moche", "machu-picchu"]);
-  const featuredExhibits = [...exhibits.filter((item) => featuredSlugs.has(item.slug)), ...exhibits.filter((item) => !featuredSlugs.has(item.slug))].slice(0, 3);
+    <DeepTime galleries={galleries} />
 
-  return <div className="museum-story" data-scroll-story>
-    <LandingMotion />
-    <LandingSound />
-    <div className="journey-track">
-      <section id="inicio" className="journey-stop journey-cover" data-scene="templo" data-photo={photos.costa} data-fallback={photos.costa}>
-        <div className="journey-copy">
-          <p className="journey-kicker">Museo Infinito · Perú</p>
-          <h1>Un país.<br /><em>Infinitas memorias.</em></h1>
-          <p>Una colección digital de Chavín, Paracas, Mochica, Chimú e Inca, con piezas que puedes recorrer en 3D.</p>
-          <div className="journey-actions"><a className="journey-action" href="#templo" data-start-experience>Ver la introducción <ArrowDown size={18} /></a><Link className="journey-action journey-action-primary" href="/recorrido">Caminar el museo 3D <Move3D size={18} /></Link></div>
-        </div>
-        <a className="journey-scroll" href="#templo" data-start-experience>Desplázate para avanzar <ArrowDown size={14} /></a>
-      </section>
+    <TorchCave />
 
-      <section id="templo" className="journey-stop" data-scene="templo">
-        <div className="journey-copy">
-          <p className="journey-kicker">El umbral · Sala de entrada</p>
-          <h2>La memoria<br /><em>abre sus puertas.</em></h2>
-          <p>Para entrar a las salas, caminar entre piezas y girar los modelos en 3D, inicia sesión o crea tu cuenta.</p>
-          <Link className="journey-action journey-action-primary" href="/recorrido">Entrar al recorrido <Move3D size={18} /></Link>
-        </div>
-      </section>
+    <section className="section container">
+      <div className="spread section-head">
+        <div><span className="eyebrow">Colección</span><h2 className="title">Piezas que <em>cambiaron</em><br />la historia</h2></div>
+        <Link href="/coleccion" className="link-arrow" data-transition-label="Colección">Toda la colección <ArrowRight /></Link>
+      </div>
+      <div className="exhibit-grid">{picks.map((exhibit, index) => <ExhibitCard key={exhibit.id} exhibit={exhibit} index={index} />)}</div>
+    </section>
 
-      {regions.map((region) => (
-        <section key={region.slug} id={region.slug} className="journey-stop journey-region" data-scene={region.slug} data-photo={photos[region.slug]} data-fallback={photos[region.slug]}>
-          <div className="journey-copy">
-            <p className="journey-kicker">{region.name}</p>
-            <h2>{region.title}</h2>
-            <p>{region.text}</p>
-            <Link className="journey-action" href={"/salas/" + region.slug}>Explorar esta galería <ArrowUpRight size={18} /></Link>
-          </div>
-          <span className="journey-credit">{region.credit}</span>
-        </section>
-      ))}
+    <section className="tour-teaser">
+      <div className="tour-teaser-media" data-reveal="mask"><Image src="/images/escenas/ice.webp" alt="" fill sizes="100vw" /></div>
+      <div className="tour-teaser-copy container">
+        <span className="eyebrow accent">Tour 360°</span>
+        <h2 className="title">Camina por la<br /><em>Edad de Hielo</em></h2>
+        <p className="lead">Escenas tridimensionales originales para cada sala. Arrastra para mirar, toca un punto para conocer la pieza, activa la audioguía o recorre con el giroscopio de tu móvil.</p>
+        <Link href="/tour/edad-de-hielo" className="btn btn-gold" data-transition-label="Edad de hielo"><Compass /> Iniciar el tour</Link>
+      </div>
+    </section>
 
-      <section id="coleccion" className="journey-stop journey-collection" data-scene="coleccion">
-        <div className="journey-copy">
-          <p className="journey-kicker">Archivo vivo · Colección</p>
-          <h2>Una pieza.<br /><em>Un mundo entero.</em></h2>
-          <Link className="journey-action" href="/salas">Abrir todas las galerías <ArrowUpRight size={18} /></Link>
-        </div>
-        <div className="journey-exhibits">
-          {featuredExhibits.map((exhibit) => <ExhibitCard key={exhibit.slug} exhibit={exhibit} />)}
-        </div>
-      </section>
+    <section className="section container">
+      <div className="spread section-head">
+        <div><span className="eyebrow">Agenda</span><h2 className="title">Próximos <em>eventos</em></h2></div>
+        <Link href="/eventos" className="link-arrow">Ver agenda <ArrowRight /></Link>
+      </div>
+      <div className="event-list">{events.slice(0, 4).map((event, index) => <EventCard key={event.id} event={event} index={index} />)}</div>
+    </section>
 
-      <section id="cierre" className="journey-stop journey-finale" data-scene="cierre">
-        <div className="journey-copy">
-          <p className="journey-kicker">El recorrido continúa</p>
-          <h2>Siempre hay<br /><em>otra historia.</em></h2>
-          <Link className="journey-action" href="/salas">Seguir descubriendo <ArrowUpRight size={18} /></Link>
-        </div>
-      </section>
-    </div>
-  </div>;
+    <section className="cta-band">
+      <div className="container cta-band-inner" data-reveal>
+        <span className="eyebrow accent">Planifica tu visita</span>
+        <h2 className="display">Ven a <em>verlo</em>.</h2>
+        <p className="lead">Martes a domingo, 9:00 – 18:00. Entrada general S/ 30, estudiantes y adultos mayores S/ 15, niños S/ 10. Reserva tu horario y entra sin colas con tu QR.</p>
+        <div className="row"><Link href="/entradas" className="btn btn-primary"><Ticket /> Comprar entradas</Link><Link href="/visita" className="btn">Horarios y tarifas</Link></div>
+      </div>
+    </section>
+  </>;
 }

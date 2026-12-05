@@ -13,10 +13,12 @@ enum UserRole {
   ADMIN
 }
 
-enum Region {
-  COSTA
-  ANDES
-  AMAZONIA
+enum Era {
+  PALEOLITICO_INFERIOR
+  PALEOLITICO_MEDIO
+  PALEOLITICO_SUPERIOR
+  NEOLITICO
+  PRECERAMICO_ANDINO
 }
 
 enum CatalogType {
@@ -24,30 +26,78 @@ enum CatalogType {
   CATEGORY
 }
 
-enum SubscriptionPlan {
-  SUPPORTER_MONTHLY
-  SUPPORTER_ANNUAL
+enum Conservation {
+  EXCELLENT
+  GOOD
+  FAIR
+  FRAGILE
+  RESTORATION
 }
 
-enum SubscriptionStatus {
-  ACTIVE
-  CANCELED
+enum StorageStatus {
+  ON_DISPLAY
+  STORAGE
+  ON_LOAN
 }
 
-enum PaymentMethod {
-  SIMULATED_CARD
-  SIMULATED_YAPE
-}
-
-enum PaymentStatus {
-  APPROVED
-  DECLINED
+enum HotspotKind {
+  EXHIBIT
+  INFO
+  LINK
 }
 
 enum ReviewStatus {
   PENDING
   PUBLISHED
   HIDDEN
+}
+
+enum EventKind {
+  EXHIBITION
+  WORKSHOP
+  TALK
+  NIGHT
+  FAMILY
+}
+
+enum OrderKind {
+  ADMISSION
+  EVENT
+}
+
+enum OrderStatus {
+  PENDING
+  AWAITING_3DS
+  AWAITING_PAYMENT
+  PAID
+  FAILED
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CARD
+  YAPE
+  PLIN
+  PAGOEFECTIVO
+}
+
+enum TicketType {
+  GENERAL
+  STUDENT
+  CHILD
+  SENIOR
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  REFUNDED
+}
+
+enum LoanDirection {
+  OUTGOING
+  INCOMING
 }
 
 model User {
@@ -58,10 +108,10 @@ model User {
   role         UserRole   @default(VISITOR)
   isActive     Boolean    @default(true)
   favorites    Favorite[]
-  subscriptions Subscription[]
-  payments     Payment[]
   reviews      Review[]
+  orders       Order[]
   auditLogs    AuditLog[] @relation("AuditActor")
+  checkIns     Ticket[]   @relation("TicketChecker")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 }
@@ -70,43 +120,91 @@ model Gallery {
   id          String    @id @default(cuid())
   name        String
   slug        String    @unique
-  region      Region
+  era         Era
+  order       Int       @default(0)
+  periodLabel String    @default("")
+  yearsAgo    Int       @default(0)
   summary     String
   description String
   image       String
-  color       String    @default("#c94f2d")
+  scene       String    @default("savanna")
+  narration   String    @default("")
+  color       String    @default("#b4622d")
   published   Boolean   @default(true)
   exhibits    Exhibit[]
+  hotspots    TourHotspot[] @relation("HotspotGallery")
+  linkedFrom  TourHotspot[] @relation("HotspotTarget")
+  visits      GalleryVisit[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+
+  @@index([order])
 }
 
 model Exhibit {
-  id          String     @id @default(cuid())
-  title       String
-  slug        String     @unique
-  category    String
-  culture     String     @default("Patrimonio")
-  period      String
-  location    String
-  summary     String
-  story       String
-  image       String
-  images      String[]   @default([])
-  imageCaptions String[] @default([])
-  modelType   String     @default("artifact")
-  modelUrl    String?
-  source      String?
-  sourceUrl   String?
-  published   Boolean    @default(true)
-  galleryId   String
-  gallery     Gallery    @relation(fields: [galleryId], references: [id], onDelete: Cascade)
-  favorites   Favorite[]
-  reviews     Review[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id              String        @id @default(cuid())
+  title           String
+  slug            String        @unique
+  category        String
+  culture         String        @default("Prehistoria")
+  period          String
+  yearsAgo        Int           @default(0)
+  location        String
+  summary         String
+  story           String
+  image           String
+  images          String[]      @default([])
+  imageCaptions   String[]      @default([])
+  modelType       String        @default("biface")
+  modelUrl        String?
+  source          String?
+  sourceUrl       String?
+  accessionNumber String?       @unique
+  material        String        @default("")
+  dimensions      String        @default("")
+  conservation    Conservation  @default(GOOD)
+  storage         StorageStatus @default(ON_DISPLAY)
+  published       Boolean       @default(true)
+  galleryId       String
+  gallery         Gallery       @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  favorites       Favorite[]
+  reviews         Review[]
+  hotspots        TourHotspot[]
+  loans           Loan[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
 
   @@index([galleryId])
+}
+
+model TourHotspot {
+  id              String      @id @default(cuid())
+  galleryId       String
+  kind            HotspotKind @default(INFO)
+  yaw             Float
+  pitch           Float
+  title           String
+  body            String      @default("")
+  exhibitId       String?
+  targetGalleryId String?
+  gallery         Gallery     @relation("HotspotGallery", fields: [galleryId], references: [id], onDelete: Cascade)
+  exhibit         Exhibit?    @relation(fields: [exhibitId], references: [id], onDelete: SetNull)
+  targetGallery   Gallery?    @relation("HotspotTarget", fields: [targetGalleryId], references: [id], onDelete: SetNull)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@index([galleryId])
+}
+
+model GalleryVisit {
+  id        String   @id @default(cuid())
+  galleryId String
+  mode      String   @default("360")
+  gallery   Gallery  @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([galleryId, createdAt])
+  @@index([createdAt])
 }
 
 model Favorite {
@@ -117,41 +215,6 @@ model Favorite {
   createdAt DateTime  @default(now())
 
   @@id([userId, exhibitId])
-}
-
-model Subscription {
-  id          String             @id @default(cuid())
-  userId      String
-  plan        SubscriptionPlan
-  status      SubscriptionStatus @default(ACTIVE)
-  startedAt   DateTime           @default(now())
-  endsAt      DateTime
-  cancelledAt DateTime?
-  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
-  payments    Payment[]
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-
-  @@index([userId, status, endsAt])
-  @@index([createdAt])
-}
-
-model Payment {
-  id             String        @id @default(cuid())
-  userId         String
-  subscriptionId String?
-  plan           SubscriptionPlan
-  amountCents    Int
-  currency       String        @default("PEN")
-  method         PaymentMethod
-  status         PaymentStatus
-  reference      String        @unique
-  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
-  createdAt      DateTime      @default(now())
-
-  @@index([status, createdAt])
-  @@index([userId, createdAt])
 }
 
 model Review {
@@ -169,6 +232,151 @@ model Review {
   @@unique([userId, exhibitId])
   @@index([status, createdAt])
   @@index([exhibitId, status])
+}
+
+model Event {
+  id                  String    @id @default(cuid())
+  title               String
+  slug                String    @unique
+  kind                EventKind
+  summary             String
+  description         String
+  image               String    @default("")
+  scene               String    @default("fire")
+  location            String
+  host                String    @default("")
+  startsAt            DateTime
+  endsAt              DateTime
+  capacity            Int
+  priceCents          Int
+  concessionCents     Int
+  published           Boolean   @default(true)
+  orders              Order[]
+  tickets             Ticket[]
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([startsAt])
+}
+
+model Coupon {
+  id              String    @id @default(cuid())
+  code            String    @unique
+  description     String    @default("")
+  percentOff      Int?
+  amountOffCents  Int?
+  maxUses         Int?
+  uses            Int       @default(0)
+  validUntil      DateTime?
+  active          Boolean   @default(true)
+  orders          Order[]
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+}
+
+model Order {
+  id             String         @id @default(cuid())
+  code           String         @unique
+  userId         String
+  kind           OrderKind
+  status         OrderStatus    @default(PENDING)
+  eventId        String?
+  visitDate      DateTime
+  slot           String
+  subtotalCents  Int
+  discountCents  Int            @default(0)
+  totalCents     Int
+  currency       String         @default("PEN")
+  couponId       String?
+  method         PaymentMethod?
+  cardBrand      String?
+  cardLast4      String?
+  walletPhone    String?
+  cip            String?        @unique
+  otpAttempts    Int            @default(0)
+  failureReason  String?
+  buyerName      String
+  buyerEmail     String
+  buyerDocType   String         @default("DNI")
+  buyerDoc       String
+  buyerPhone     String         @default("")
+  authCode       String?
+  expiresAt      DateTime
+  paidAt         DateTime?
+  refundedAt     DateTime?
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event          Event?         @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  coupon         Coupon?        @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  attempts       PaymentAttempt[]
+  tickets        Ticket[]
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([visitDate, slot])
+}
+
+model PaymentAttempt {
+  id        String        @id @default(cuid())
+  orderId   String
+  method    PaymentMethod
+  approved  Boolean
+  reason    String        @default("")
+  order     Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@index([createdAt])
+  @@index([orderId])
+}
+
+model OrderItem {
+  id         String     @id @default(cuid())
+  orderId    String
+  type       TicketType
+  quantity   Int
+  unitCents  Int
+  order      Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
+
+model Ticket {
+  id          String       @id @default(cuid())
+  code        String       @unique
+  orderId     String
+  eventId     String?
+  type        TicketType
+  priceCents  Int
+  visitDate   DateTime
+  slot        String
+  status      TicketStatus @default(VALID)
+  usedAt      DateTime?
+  checkedById String?
+  order       Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  event       Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  checkedBy   User?        @relation("TicketChecker", fields: [checkedById], references: [id], onDelete: SetNull)
+  createdAt   DateTime     @default(now())
+
+  @@index([orderId])
+  @@index([visitDate, slot])
+}
+
+model Loan {
+  id          String        @id @default(cuid())
+  exhibitId   String
+  direction   LoanDirection
+  institution String
+  contact     String        @default("")
+  startDate   DateTime
+  dueDate     DateTime
+  returnedAt  DateTime?
+  insuranceCents Int        @default(0)
+  notes       String        @default("")
+  exhibit     Exhibit       @relation(fields: [exhibitId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([dueDate])
 }
 
 model CatalogTerm {
@@ -199,4 +407,3 @@ model AuditLog {
   @@index([resource, createdAt])
   @@index([actorId, createdAt])
 }
-

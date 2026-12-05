@@ -32,7 +32,7 @@ adminManagementRouter.get("/users", asyncHandler(async (req, res) => {
     where: search ? { OR: [{ name: { contains: search, mode: "insensitive" } }, { email: { contains: search, mode: "insensitive" } }] } : undefined,
     select: {
       id: true, name: true, email: true, role: true, isActive: true, createdAt: true,
-      _count: { select: { favorites: true, reviews: true, subscriptions: true } },
+      _count: { select: { favorites: true, reviews: true, orders: true } },
     },
     orderBy: { createdAt: "desc" },
     take: 250,

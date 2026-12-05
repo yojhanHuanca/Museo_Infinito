@@ -1,92 +1,138 @@
-# Museo Infinito · Museo virtual del Perú
+# Museo Infinito · Antes de la historia
 
-Proyecto académico para explorar galerías digitales, piezas patrimoniales y paisajes del Perú. La aplicación incluye un frontend Next.js, una API REST Express y una base de datos PostgreSQL administrada con Prisma.
+Museo digital dedicado exclusivamente a la **prehistoria**: de las primeras herramientas de piedra (3,3 millones de años) a Caral. Combina un sitio público inmersivo, tours 360° en escenas 3D originales, una taquilla con pasarela de pago simulada y una consola de administración para el equipo del museo.
 
-## Funciones
+- **Frontend:** Next.js 16 (App Router) + React 19, Three.js, GSAP + ScrollTrigger, Lenis, Recharts.
+- **Backend:** Express 5 + Prisma 6 + PostgreSQL, validación con zod y autenticación JWT.
 
-- Landing público con identidad visual del museo; las galerías, fichas, favoritos y el recorrido se abren al iniciar sesión.
-- Colección peruana organizada por cultura: Chavín, Paracas, Nasca, Mochica, Chimú e Inca, además de salas de patrimonio natural.
-- Fichas de piezas y sitios con galería de fotografías, descripciones, créditos, fuentes y cultura de origen.
-- Recorrido tridimensional con sala navegable en primera persona (WASD), piezas interpretativas seleccionables y cámara orbital para girarlas y acercarlas.
-- Búsqueda por título, ubicación, categoría o cultura y filtros por región.
-- Registro e inicio de sesión con roles de visitante y administrador.
-- Favoritos asociados a la cuenta del visitante.
-- Membresías de apoyo mensual y anual, historial de cobros simulados y cancelación desde la cuenta. No solicita datos bancarios ni procesa dinero real.
-- Reseñas con valoración de una a cinco estrellas; quedan pendientes hasta que un administrador las aprueba.
-- Panel administrativo con KPI y gráficos basados en usuarios, membresías y pagos de prueba, distribución de planes, promedio de reseñas y piezas mejor valoradas.
-- Administración comercial con búsqueda y filtros de membresías, cancelación por curaduría, historial de hasta 250 pagos y exportación CSV. El libro de operaciones se conserva para auditoría.
-- Panel de curaduría con contadores, búsqueda, filtros por estado/sala/categoría/cultura, orden alfabético, exportación CSV y operaciones para crear, editar, publicar, ocultar y eliminar salas y fichas. Las fichas administran varias fotos con pie de foto y seleccionan el modelo 3D educativo.
-- Administración de cuentas con búsqueda, creación, edición de roles, restablecimiento de contraseña y activación/desactivación. Las cuentas se desactivan en vez de borrarse para conservar reseñas, favoritos y membresías.
-- Catálogos editables para culturas y categorías; al renombrar un término, las fichas existentes se actualizan y los términos en uso no se pueden eliminar.
-- Carga de fotografías JPG, PNG y WebP de hasta 5 MB desde el panel, además de rutas y enlaces. Los cambios de cuentas, salas, atractivos, catálogos, reseñas, membresías e imágenes quedan registrados en una bitácora con responsable y fecha, exportable a CSV.
-- Diseño adaptable a móvil y escritorio.
+## Funciones para el público
 
-Las fotografías están identificadas en el pie del sitio y en [`frontend/public/images/PHOTO_CREDITS.md`](frontend/public/images/PHOTO_CREDITS.md), junto con sus autores y licencias Creative Commons. Las escenas tridimensionales son interpretaciones visuales para el recorrido, no reconstrucciones arqueológicas exactas.
+El sitio completo es visible sin cuenta. Solo se pide registro al comprar entradas, y para guardar favoritos o dejar reseñas.
 
-## Requisitos
+- **Portada animada:** preloader de la "mano en negativo" con una cuenta regresiva de 3,3 millones de años y transiciones de página tipo "estratigrafía" (capas de tierra que cubren y descubren la pantalla). Incluye además:
+  - línea de tiempo horizontal anclada al scroll, en escala logarítmica, con contador de años;
+  - una pared de cueva que se revela con una antorcha que sigue al cursor;
+  - texto que se ilumina palabra por palabra.
+- **9 salas** ordenadas como estratos, con sala andina incluida:
+  - El primer gesto
+  - Fuego y lenguaje
+  - Los otros humanos
+  - La gran cueva
+  - Edad de hielo
+  - Prehistoria andina
+  - Revolución neolítica
+  - Piedras que miran al cielo
+  - Umbral de la ciudad
+- **Tour 360°:** escenas 3D procedurales propias (sabana, hoguera, abrigo, cueva, glaciar, Andes, aldea, megalitos y Caral). Ofrece:
+  - puntos interactivos de tipo pieza, nota y paso a otra sala;
+  - audioguía con voz y subtítulos, y un recorrido automático;
+  - modo antorcha, giroscopio, pantalla completa y plano de salas;
+  - registro de visitas para las métricas del panel.
+- **Colección de 30 piezas:** cada ficha tiene modelo 3D girable, número de inventario, material, dimensiones, estado de conservación y fuentes. La colección se puede buscar y filtrar por era y categoría.
+- **Eventos:** noches en la cueva, talleres, conversatorios y actividades para familias, con aforo en tiempo real.
+- **Entradas para el museo y para eventos:**
+  - calendario de 60 días (lunes cerrado) y turnos de ingreso con aforo de 80 personas;
+  - tarifas general, estudiante, adulto mayor y niño;
+  - cupones de descuento;
+  - reserva de cupos durante 15 minutos mientras se paga.
+- **Pasarela de pago simulada** (no cobra dinero real):
+  - **Tarjeta:** vista previa animada, detección de marca, validación Luhn y verificación **3-D Secure** en una ventana del "banco".
+  - **Yape / Plin:** QR y código de aprobación.
+  - **PagoEfectivo:** código CIP con fecha de vencimiento; se paga simulando el aviso del agente o con la conciliación desde el panel.
+- **Mis entradas:** pases tipo boarding pass con un QR por persona, impresión y reembolso hasta 24 h antes de la visita.
+- **Cuenta:** favoritos, reseñas moderadas, perfil y tema oscuro/claro.
 
-- Node.js 20.9 o posterior.
-- PostgreSQL local activo y credenciales para crear la base de datos `museo_peru`.
-- Dos terminales para levantar frontend y backend.
+## Consola del curador (`/admin`)
+
+- **Resumen:**
+  - KPI de ingresos, ocupación, tasa de aprobación de pagos, visitas al tour y valoración;
+  - ingresos de los últimos 30 días, medios de pago y tipos de entrada;
+  - ocupación por turno de los próximos 7 días y salas más visitadas por día de la semana;
+  - alertas de CIP por conciliar, préstamos por vencer y reseñas pendientes.
+- **Ventas y pedidos:** búsqueda y filtros por estado, detalle con intentos de pago, reembolso, conciliación de CIP y exportación CSV.
+- **Control de acceso:** escaneo de QR con la cámara (BarcodeDetector o jsQR) o ingreso manual. Detecta entradas válidas, ya usadas, de otro día o reembolsadas, y muestra el contador de ingresos del día.
+- **Eventos:** CRUD con aforo, vendidos, ingresos y asistencia.
+- **Cupones:** porcentaje o monto fijo, límite de usos y vencimiento.
+- **Salas y piezas:** CRUD con número de inventario, conservación, ubicación (sala, depósito o préstamo), modelo 3D e imágenes.
+- **Editor de tours 360°:** se hace clic en la escena para colocar puntos y se elige la pieza, nota o sala de destino.
+- **Préstamos entre museos:** salientes y entrantes, seguro, vencimientos y devolución.
+- **Resto de módulos:** reseñas, catálogos, usuarios y bitácora de auditoría.
 
 ## Inicio local
 
-Desde la carpeta raíz del proyecto. Este flujo usa PostgreSQL instalado en el equipo, sin Docker.
+Requisitos: Node.js 20.9 o posterior y PostgreSQL local.
 
-1. Copien `backend/.env.example` a `backend/.env` y `frontend/.env.example` a `frontend/.env.local`; configuren en PostgreSQL la misma base y contraseña que indique `DATABASE_URL`.
-2. Instalen dependencias en las carpetas `backend` y `frontend` con `npm install`.
-3. Desde `backend`, ejecuten `npm run prisma:generate` y `npm run prisma:migrate` para aplicar las migraciones del museo, pagos y reseñas.
-4. Desde `backend`, ejecuten `npm run prisma:seed` para crear la colección, cuentas de demostración, seis meses de operaciones de prueba y reseñas publicadas.
-5. En una terminal, desde `backend`, ejecuten `npm run dev`.
-6. En otra terminal, desde `frontend`, ejecuten `npm run dev`.
-7. Abran `http://localhost:3000`. La API Express queda disponible en `http://localhost:4000/api`.
+1. Copien `backend/.env.example` a `backend/.env` y `frontend/.env.example` a `frontend/.env.local`, y ajusten `DATABASE_URL`.
+2. Ejecuten `npm install` en `backend` y en `frontend`.
+3. En `backend`, ejecuten `npm run prisma:generate`, `npm run prisma:deploy` y `npm run prisma:seed`.
+4. Ejecuten `npm run dev` en `backend` (API en `http://localhost:4000/api`) y en `frontend` (sitio en `http://localhost:3000`).
 
-Cuenta local para el panel:
+> La migración `20261205200000_prehistory_tickets_tours` reemplaza el contenido anterior (colección del Perú) y elimina las tablas de membresías y pagos antiguas. Vuelvan a ejecutar el seed después de aplicarla.
 
-- Correo: `curador@museoperu.local`
-- Contraseña: `Museo123!`
+### Cuentas de demostración
 
-Cuenta local de visitante para probar la membresía:
+| Rol | Correo | Contraseña |
+| --- | --- | --- |
+| Curador (admin) | `curador@museoperu.local` | `Museo123!` |
+| Visitante | `visitante@museoperu.local` | `Museo123!` |
 
-- Correo: `visitante@museoperu.local`
-- Contraseña: `Museo123!`
+### Datos de prueba de la pasarela
 
-La cuenta solo es para demostración local. Cámbienla y creen un secreto JWT fuerte antes de desplegar.
+| Medio | Dato | Resultado |
+| --- | --- | --- |
+| Tarjeta | `4111 1111 1111 1111` (cualquier fecha futura, CVC 123) | Pide 3-D Secure; código **123456** |
+| Tarjeta | `5555 5555 5555 4444` / `3782 822463 10005` (CVV de 4 dígitos) | Aprobadas tras 3-D Secure |
+| Tarjeta | `4000 0000 0000 0002` | Rechazada por el emisor |
+| Tarjeta | `4000 0000 0000 9995` | Fondos insuficientes |
+| Tarjeta | `4000 0000 0000 0127` | CVV incorrecto |
+| Yape / Plin | Celular `9XXXXXXXX` + cualquier código de 6 dígitos | Aprobado (`000000` simula un código vencido) |
+| PagoEfectivo | Generar CIP | Pendiente hasta que se simule el pago o el admin lo concilie |
+| Cupones | `MUSEO10`, `HIELO20`, `AMIGOS5` | Descuentos de ejemplo |
 
 ## Rutas principales de la API
 
 | Método | Ruta | Acceso |
 | --- | --- | --- |
-| GET | `/api/health` | Público |
-| GET | `/api/galleries` | Público |
-| GET | `/api/galleries/:slug` | Público |
-| GET | `/api/exhibits` | Público; acepta `search`, `region` y `category` |
-| GET | `/api/exhibits/:slug` | Público |
-| GET | `/api/exhibits/:slug/reviews` | Público; muestra solo reseñas aprobadas |
-| POST | `/api/auth/register` | Público |
-| POST | `/api/auth/login` | Público |
-| GET | `/api/favorites` | Visitante autenticado |
-| POST / DELETE | `/api/favorites/:exhibitId` | Visitante autenticado |
-| GET | `/api/subscriptions/me` | Visitante autenticado |
-| POST | `/api/subscriptions/checkout` | Visitante autenticado; registra un pago de prueba aprobado o rechazado |
-| PATCH | `/api/subscriptions/me/cancel` | Visitante autenticado |
-| POST | `/api/reviews` | Visitante autenticado; crea o actualiza una reseña pendiente |
-| GET | `/api/admin/dashboard` | Administrador |
-| GET | `/api/admin/analytics` y `/api/admin/reviews` | Administrador |
-| GET | `/api/admin/commerce` | Administrador; membresías y últimos 250 pagos |
-| GET / POST | `/api/admin/users` | Administrador; consulta y crea cuentas |
-| PUT / DELETE | `/api/admin/users/:id` | Administrador; edita o desactiva una cuenta, conservando su actividad |
-| GET / POST | `/api/admin/catalog-terms` | Administrador; consulta y agrega culturas y categorías |
-| PUT / DELETE | `/api/admin/catalog-terms/:id` | Administrador; edita o elimina términos que no estén en uso |
-| GET | `/api/admin/audit` | Administrador; bitácora de cambios recientes |
-| POST | `/api/admin/media` | Administrador; carga JPG, PNG o WebP de hasta 5 MB |
-| GET | `/uploads/:filename` | Público; muestra imágenes cargadas para las fichas del museo |
-| PATCH | `/api/admin/subscriptions/:id/cancel` | Administrador |
-| PATCH / DELETE | `/api/admin/reviews/:id` | Administrador; moderación y eliminación de reseñas |
-| POST / PUT / DELETE | `/api/admin/galleries` y `/api/admin/exhibits` | Administrador |
-| PATCH | `/api/admin/galleries/:id/publication` y `/api/admin/exhibits/:id/publication` | Administrador; cuerpo `{ "published": true/false }` |
+| GET | `/api/galleries`, `/api/galleries/:slug` | Público |
+| POST | `/api/galleries/:slug/visit` | Público (métrica del tour) |
+| GET | `/api/exhibits`, `/api/exhibits/:slug`, `/api/exhibits/:slug/reviews` | Público |
+| GET | `/api/events`, `/api/events/:slug` | Público |
+| GET | `/api/tickets/config`, `/api/availability?date=YYYY-MM-DD` | Público |
+| POST | `/api/auth/register`, `/api/auth/login` | Público |
+| POST | `/api/orders/quote`, `/api/orders` | Sesión |
+| POST | `/api/orders/:code/pay`, `/:code/3ds`, `/:code/pagoefectivo/simulate`, `/:code/refund` | Sesión (dueño del pedido) |
+| GET | `/api/orders/me`, `/api/orders/:code` | Sesión |
+| GET | `/api/admin/overview`, `/api/admin/occupancy` | Administrador |
+| GET / POST | `/api/admin/orders`, `/api/admin/orders/:id/refund`, `/api/admin/orders/:id/conciliate` | Administrador |
+| POST | `/api/admin/tickets/validate` · GET `/api/admin/checkins` | Administrador |
+| CRUD | `/api/admin/events`, `/coupons`, `/loans`, `/galleries`, `/exhibits`, `/hotspots`, `/users`, `/catalog-terms` | Administrador |
 
-## Despliegue
+## Créditos
 
-El frontend, la API y PostgreSQL pueden desplegarse en proveedores distintos. Definan `NEXT_PUBLIC_API_URL` con la URL pública de Express; en el backend definan `DATABASE_URL`, `JWT_SECRET` y `FRONTEND_URL` con el origen público del frontend. Luego apliquen las migraciones con `npm run prisma:deploy` y carguen contenido desde el panel o con el seed si corresponde. Las imágenes subidas se guardan en `backend/uploads`; el servidor de producción debe conservar esa carpeta en un volumen persistente o reemplazar el guardado local por almacenamiento de objetos.
+Las escenas 3D, los modelos de las piezas, sus renders y las figuras rupestres de la interfaz son **interpretaciones originales** del museo, generadas por código. No son escaneos ni réplicas arqueológicas exactas. Los textos de las fichas citan sus fuentes en cada pieza. Detalle en [`frontend/public/images/CREDITOS.md`](frontend/public/images/CREDITOS.md).
 
+## Despliegue en Railway
+
+El proyecto se despliega como **tres servicios** en un mismo proyecto de Railway. Cada carpeta trae su `railway.json` con los comandos de build, arranque y healthcheck.
+
+1. **PostgreSQL:** agreguen una base con *New → Database → PostgreSQL*.
+2. **API (`backend`):** *New → GitHub Repo*, con **Root Directory** `backend`. Variables:
+   - `DATABASE_URL` = `${{Postgres.DATABASE_URL}}`
+   - `JWT_SECRET` = una cadena aleatoria de 32 caracteres o más
+   - `FRONTEND_URL` = la URL pública del frontend (por ejemplo `https://museo-infinito.up.railway.app`; admite varias separadas por coma)
+   - `NODE_ENV` = `production`
+
+   En *Settings → Networking* generen un dominio público. Al arrancar, `npm start` aplica las migraciones (`prisma migrate deploy`), carga el seed **solo si la base está vacía** y levanta la API. El healthcheck es `/api/health`.
+3. **Sitio (`frontend`):** *New → GitHub Repo*, con **Root Directory** `frontend`. Variable:
+   - `NEXT_PUBLIC_API_URL` = `https://<dominio-de-la-api>/api`
+
+   Esta variable se usa al compilar: si la cambian, vuelvan a desplegar. Generen también un dominio público y copien esa URL en `FRONTEND_URL` de la API.
+
+Notas:
+
+- Para recargar los datos de demostración en una base que ya tiene contenido, definan `FORCE_SEED=true` en la API durante un despliegue y luego quítenla. El seed reemplaza salas, piezas y pedidos demo.
+- Las imágenes subidas desde el panel se guardan en `uploads/`. En Railway, monten un **Volume** en `/app/uploads` del servicio API para conservarlas entre despliegues.
+
+## Despliegue en otros proveedores
+
+Definan `NEXT_PUBLIC_API_URL` en el frontend; `DATABASE_URL`, `JWT_SECRET` (fuerte) y `FRONTEND_URL` en el backend. Apliquen las migraciones con `npm run prisma:deploy`. Las imágenes subidas desde el panel se guardan en `backend/uploads`, que debe estar en un volumen persistente.

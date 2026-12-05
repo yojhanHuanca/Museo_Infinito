@@ -9,7 +9,7 @@ export const favoritesRouter = Router();
 favoritesRouter.use(requireAuth);
 
 favoritesRouter.get("/", asyncHandler(async (req, res) => {
-  const favorites = await prisma.favorite.findMany({ where: { userId: req.user!.id }, include: { exhibit: { include: { gallery: { select: { name: true, slug: true, region: true } } } } }, orderBy: { createdAt: "desc" } });
+  const favorites = await prisma.favorite.findMany({ where: { userId: req.user!.id }, include: { exhibit: { include: { gallery: { select: { name: true, slug: true, era: true, scene: true } } } } }, orderBy: { createdAt: "desc" } });
   res.json({ favorites: favorites.map((favorite) => favorite.exhibit) });
 }));
 
