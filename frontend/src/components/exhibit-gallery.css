@@ -1,0 +1,13 @@
+.exhibit-gallery { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.exhibit-gallery-frame { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #21161a; }
+.exhibit-gallery-frame > img { object-fit: cover; animation: exhibit-photo-arrive .72s cubic-bezier(.2,.7,.2,1) both; }
+.exhibit-gallery-index { position: absolute; top: 18px; left: 18px; display: flex; align-items: center; gap: 7px; padding: 9px 11px; border: 1px solid #ffe5ce45; border-radius: 30px; color: #fff2e4; background: #21141bbd; backdrop-filter: blur(12px); font-size: .67rem; letter-spacing: .12em; }
+.exhibit-gallery-controls { position: absolute; right: 17px; bottom: 17px; display: flex; gap: 7px; }
+.exhibit-gallery-controls button { display: grid; width: 42px; height: 42px; place-items: center; border: 1px solid #ffe5ce60; border-radius: 50%; color: #fff2e4; background: #28171dbf; backdrop-filter: blur(12px); transition: color .25s, background .25s, transform .25s; }
+.exhibit-gallery-controls button:hover { transform: translateY(-3px); color: #271318; background: #f6a270; }
+.exhibit-gallery-caption { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; color: #f9dfcc; background: #24151ced; font-size: .68rem; }
+.exhibit-gallery-dots { display: flex; gap: 5px; }
+.exhibit-gallery-dots button { width: 6px; height: 6px; padding: 0; border: 0; border-radius: 99px; background: #f6c2a07d; transition: width .25s, background .25s; }
+.exhibit-gallery-dots button[aria-current="true"] { width: 21px; background: #f6a270; }
+@keyframes exhibit-photo-arrive { from { opacity: .35; transform: scale(1.045); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .exhibit-gallery-frame > img { animation: none; } }

@@ -1,0 +1,166 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  VISITOR
+  ADMIN
+}
+
+enum Region {
+  COSTA
+  ANDES
+  AMAZONIA
+}
+
+enum SubscriptionPlan {
+  SUPPORTER_MONTHLY
+  SUPPORTER_ANNUAL
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+}
+
+enum PaymentMethod {
+  SIMULATED_CARD
+  SIMULATED_YAPE
+}
+
+enum PaymentStatus {
+  APPROVED
+  DECLINED
+}
+
+enum ReviewStatus {
+  PENDING
+  PUBLISHED
+  HIDDEN
+}
+
+model User {
+  id           String     @id @default(cuid())
+  name         String
+  email        String     @unique
+  passwordHash String
+  role         UserRole   @default(VISITOR)
+  favorites    Favorite[]
+  subscriptions Subscription[]
+  payments     Payment[]
+  reviews      Review[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+}
+
+model Gallery {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  region      Region
+  summary     String
+  description String
+  image       String
+  color       String    @default("#c94f2d")
+  published   Boolean   @default(true)
+  exhibits    Exhibit[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Exhibit {
+  id          String     @id @default(cuid())
+  title       String
+  slug        String     @unique
+  category    String
+  culture     String     @default("Patrimonio")
+  period      String
+  location    String
+  summary     String
+  story       String
+  image       String
+  images      String[]   @default([])
+  imageCaptions String[] @default([])
+  modelType   String     @default("artifact")
+  modelUrl    String?
+  source      String?
+  sourceUrl   String?
+  published   Boolean    @default(true)
+  galleryId   String
+  gallery     Gallery    @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  favorites   Favorite[]
+  reviews     Review[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([galleryId])
+}
+
+model Favorite {
+  userId    String
+  exhibitId String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exhibit   Exhibit   @relation(fields: [exhibitId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+
+  @@id([userId, exhibitId])
+}
+
+model Subscription {
+  id          String             @id @default(cuid())
+  userId      String
+  plan        SubscriptionPlan
+  status      SubscriptionStatus @default(ACTIVE)
+  startedAt   DateTime           @default(now())
+  endsAt      DateTime
+  cancelledAt DateTime?
+  user        User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  payments    Payment[]
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([userId, status, endsAt])
+  @@index([createdAt])
+}
+
+model Payment {
+  id             String        @id @default(cuid())
+  userId         String
+  subscriptionId String?
+  plan           SubscriptionPlan
+  amountCents    Int
+  currency       String        @default("PEN")
+  method         PaymentMethod
+  status         PaymentStatus
+  reference      String        @unique
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscription   Subscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  createdAt      DateTime      @default(now())
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Review {
+  id        String       @id @default(cuid())
+  userId    String
+  exhibitId String
+  rating    Int
+  comment   String       @db.VarChar(1200)
+  status    ReviewStatus @default(PENDING)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exhibit   Exhibit      @relation(fields: [exhibitId], references: [id], onDelete: Cascade)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([userId, exhibitId])
+  @@index([status, createdAt])
+  @@index([exhibitId, status])
+}
+
